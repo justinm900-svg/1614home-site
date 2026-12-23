@@ -78,8 +78,96 @@
     show(0);
   }
 
+
+  // Email domain typo hint. Suggests a fix like "Did you mean name@gmail.com?" but never blocks the submit.
+  var KNOWN_DOMAINS = ['gmail.com','yahoo.com','hotmail.com','icloud.com','outlook.com','aol.com','live.com','msn.com','me.com','mac.com','comcast.net','att.net','sbcglobal.net','protonmail.com','proton.me','ymail.com','rocketmail.com','verizon.net','columbus.rr.com','wowway.com','twc.com','roadrunner.com','bellsouth.net','charter.net','earthlink.net','cox.net','mail.com','gmx.com'];
+  var DOMAIN_TYPOS = {
+    'gmail.con':'gmail.com','gmail.co':'gmail.com','gmail.cm':'gmail.com','gmail.om':'gmail.com','gmail.cim':'gmail.com','gmail.vom':'gmail.com','gmail.xom':'gmail.com','gmail.comm':'gmail.com','gmail.cpm':'gmail.com','gmail.ocm':'gmail.com','gmail.col':'gmail.com','gmail.comp':'gmail.com','gmail.comi':'gmail.com','gmail.coml':'gmail.com','gmail.clm':'gmail.com','gmail.come':'gmail.com',
+    'gmial.com':'gmail.com','gmai.com':'gmail.com','gamil.com':'gmail.com','gmal.com':'gmail.com','gmaill.com':'gmail.com','gmali.com':'gmail.com','gmil.com':'gmail.com','gnail.com':'gmail.com','gemail.com':'gmail.com','gmsil.com':'gmail.com','gmailcom':'gmail.com','gmaik.com':'gmail.com','hmail.com':'gmail.com',
+    'yahoo.con':'yahoo.com','yahoo.co':'yahoo.com','yahoo.cm':'yahoo.com','yahoo.comm':'yahoo.com','yaho.com':'yahoo.com','yahooo.com':'yahoo.com','yhoo.com':'yahoo.com','tahoo.com':'yahoo.com',
+    'hotmail.con':'hotmail.com','hotmail.co':'hotmail.com','hotmail.cm':'hotmail.com','hotmial.com':'hotmail.com','hotmal.com':'hotmail.com','hotmai.com':'hotmail.com','hotmali.com':'hotmail.com',
+    'icloud.con':'icloud.com','icloud.co':'icloud.com','icloud.cm':'icloud.com','iclould.com':'icloud.com','icoud.com':'icloud.com','iclod.com':'icloud.com',
+    'outlook.con':'outlook.com','outlook.co':'outlook.com','outlok.com':'outlook.com','outloo.com':'outlook.com',
+    'aol.con':'aol.com','live.con':'live.com','comcast.com':'comcast.net','att.com':'att.net','sbcglobal.com':'sbcglobal.net'
+  };
+  var BAD_TLDS = { con:'com', cm:'com', om:'com', cim:'com', vom:'com', xom:'com', comm:'com', cpm:'com', ocm:'com', co:'com', clm:'com', come:'com', col:'com', ent:'net', ner:'net', nte:'net' };
+  function editDistance(a, b) {
+    var d = [], i, j;
+    for (i = 0; i <= a.length; i++) { d[i] = [i]; }
+    for (j = 0; j <= b.length; j++) { d[0][j] = j; }
+    for (i = 1; i <= a.length; i++) {
+      for (j = 1; j <= b.length; j++) {
+        var cost = a.charAt(i - 1) === b.charAt(j - 1) ? 0 : 1;
+        d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + cost);
+        if (i > 1 && j > 1 && a.charAt(i - 1) === b.charAt(j - 2) && a.charAt(i - 2) === b.charAt(j - 1)) d[i][j] = Math.min(d[i][j], d[i - 2][j - 2] + 1);
+      }
+    }
+    return d[a.length][b.length];
+  }
+  function suggestDomain(domain) {
+    domain = domain.toLowerCase();
+    if (KNOWN_DOMAINS.indexOf(domain) > -1) return null;
+    if (DOMAIN_TYPOS[domain]) return DOMAIN_TYPOS[domain];
+    var parts = domain.split('.'), i, best = null, bestD = 9;
+    // A misspelled ending on a known provider, like gmail.con or yahoo.xom
+    if (parts.length === 2 && BAD_TLDS[parts[1]]) {
+      var fixed = parts[0] + '.' + BAD_TLDS[parts[1]];
+      if (KNOWN_DOMAINS.indexOf(fixed) > -1) return fixed;
+    }
+    for (i = 0; i < KNOWN_DOMAINS.length; i++) {
+      var k = KNOWN_DOMAINS[i], dist = editDistance(domain, k);
+      var limit = k.length >= 9 ? 2 : 1;
+      if (dist > 0 && dist <= limit && dist < bestD && domain.charAt(0) === k.charAt(0)) { best = k; bestD = dist; }
+    }
+    return best;
+  }
+  function suggestEmail(value) {
+    var v = (value || '').trim();
+    var at = v.lastIndexOf('@');
+    if (at < 1 || at === v.length - 1) return null;
+    var dom = suggestDomain(v.slice(at + 1));
+    return dom ? v.slice(0, at) + '@' + dom : null;
+  }
+  function initEmailHint(form) {
+    var inputs = form.querySelectorAll('input[type="email"]'), n;
+    for (n = 0; n < inputs.length; n++) (function (input) {
+      var hint = document.createElement('p');
+      hint.className = 'f-help f-email-hint';
+      hint.hidden = true;
+      hint.setAttribute('aria-live', 'polite');
+      var field = input.closest('.f-field') || input.parentNode;
+      field.appendChild(hint);
+      var current = null;
+      function refresh() {
+        var s = suggestEmail(input.value);
+        if (!s || s === current && !hint.hidden) { if (!s) { hint.hidden = true; current = null; } return; }
+        current = s;
+        hint.textContent = 'Did you mean ';
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'f-email-fix';
+        b.textContent = s;
+        b.addEventListener('click', function () {
+          input.value = s;
+          hint.hidden = true;
+          current = null;
+          input.focus();
+          input.dispatchEvent(new Event('change', { bubbles: true }));
+        });
+        hint.appendChild(b);
+        hint.appendChild(document.createTextNode('?'));
+        hint.hidden = false;
+      }
+      input.addEventListener('blur', refresh);
+      input.addEventListener('input', function () { if (!hint.hidden) refresh(); });
+      form.addEventListener('submit', refresh);
+      var next = form.querySelector('.f-next');
+      if (next) next.addEventListener('click', refresh);
+    })(inputs[n]);
+  }
   document.querySelectorAll('form.hc-form[data-w3]').forEach(function (form) {
     initSteps(form);
+    initEmailHint(form);
     // Source tag (?src=mailer, ?utm_source=...) so Justin knows where the lead came from.
     var src = form.elements['Source'];
     if (src) {

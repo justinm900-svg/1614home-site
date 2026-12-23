@@ -70,3 +70,7 @@
   .hc-form .f-row.f-3{grid-template-columns:1fr 1fr}
   .hc-form .f-row.f-3>.f-field:first-child{grid-column:1/-1}
 }
+
+/* Email typo hint */
+.hc-form .f-email-hint{color:var(--f-ink)}
+.hc-form .f-email-fix{background:none;border:0;padding:0;font:inherit;color:var(--f-navy);font-weight:700;text-decoration:underline;cursor:pointer}
