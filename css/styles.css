@@ -265,3 +265,10 @@ footer .verse{font-family:var(--serif);font-style:italic;color:var(--sage)}
 .lm .kicker{margin-bottom:.35rem}
 .lm .btn{justify-self:start}
 .record-cta{margin:1.75rem 0 0}
+
+/* New Year spot */
+.ny{background:var(--paper);border-bottom:1px solid var(--line)}
+.ny-inner{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.8rem 1.5rem;padding-top:1.1rem;padding-bottom:1.1rem}
+.ny-copy{margin:0;color:var(--muted);flex:1 1 20rem}
+.ny-copy .kicker{margin-right:.4rem}
+.ny-copy strong{color:var(--navy)}

@@ -160,3 +160,45 @@ body.pdf-only .ck-sheet::before{display:none}
   .hr-sec{margin-bottom:1.4rem}
   .hr-info{grid-template-columns:repeat(6,1fr)}
 }
+
+/* ---------- 2027 Home Care Calendar ---------- */
+.cal-preview{list-style:none;padding:0;margin:1.75rem 0 0;display:grid;grid-template-columns:1fr 1fr;gap:.55rem .9rem}
+@media (min-width:520px){.cal-preview{grid-template-columns:1fr 1fr 1fr}}
+.cal-preview li{background:rgba(245,241,232,.07);border:1px solid rgba(170,184,156,.45);border-radius:6px;padding:.5rem .65rem;display:grid;gap:.15rem}
+.cal-preview b{font:700 .78rem/1.2 var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--sage)}
+.cal-preview span{font-size:.84rem;line-height:1.35;color:#E4E0D6}
+.cal-soft{margin:1.5rem 0 0;color:#E4E0D6}
+.cal-soft a{color:var(--cream);font-weight:700}
+.cal-soft-after{color:var(--ink);text-align:center;max-width:52rem;margin:1.5rem auto 0}
+.cal-soft-after a{color:var(--navy)}
+.cal-sheet{max-width:60rem}
+.cal-grid{display:grid;gap:1rem}
+@media (min-width:640px){.cal-grid{grid-template-columns:1fr 1fr}}
+@media (min-width:980px){.cal-grid{grid-template-columns:1fr 1fr 1fr}}
+.cal-month{border:1px solid var(--line);border-radius:6px;padding:.85rem .95rem;break-inside:avoid;page-break-inside:avoid}
+.cal-month h3{display:flex;justify-content:space-between;align-items:baseline;gap:.5rem;margin:0 0 .5rem;padding-bottom:.4rem;border-bottom:2px solid var(--sage-soft)}
+.cal-month h3 span{font:400 1.25rem/1.1 var(--serif);color:var(--navy)}
+.cal-month h3 small{font:700 .66rem/1 var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--sage-deep)}
+.cal-month ul{list-style:none;margin:0;padding:0;display:grid;gap:.35rem}
+.cal-month li{display:grid;grid-template-columns:1rem 1fr;gap:.5rem;font-size:.92rem;line-height:1.45}
+.cal-month .ck-box{width:.85rem;height:.85rem;margin-top:.22rem}
+@media print{
+  .cal-grid{grid-template-columns:1fr 1fr 1fr;gap:.38rem}
+  .cal-month{padding:.38rem .55rem}
+  .cal-month h3{margin-bottom:.3rem;padding-bottom:.25rem}
+  .cal-month h3 span{font-size:12pt}
+  .cal-month li{font-size:8.2pt;line-height:1.28;gap:.35rem}
+  .cal-sheet h2{font-size:20pt;margin-bottom:.3rem}
+  .cal-sheet .ck-lede{font-size:9.5pt;margin-bottom:.7rem}
+  .cal-sheet .ck-also{margin-top:.6rem;padding:.45rem .8rem}
+  .cal-sheet .ck-also p{font-size:8.6pt}
+  .cal-sheet .ck-sheet-foot{margin-top:.45rem;padding-top:.35rem;font-size:8pt;gap:.2rem}
+  .cal-sheet .ck-sheet-head{margin-bottom:.55rem;padding-bottom:.45rem}
+  .cal-month ul{gap:.25rem}
+  .cal-month,.cal-month h3,.ck-also,.ck-box{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+@media print{
+  body.cal-pdf .cal-month{padding:.32rem .55rem}
+  body.cal-pdf .cal-grid{gap:.32rem}
+  body.cal-pdf .ck-sheet-foot{margin-top:.35rem;padding-top:.3rem}
+}
